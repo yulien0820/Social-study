@@ -182,7 +182,7 @@
     <div class="p-4 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div>
         <strong class="font-bold">📱 iPad Sound Tip:</strong>
-        <span id="ipadHelpText">Open in Safari &amp; turn off Silent Mode 🔔 (swipe down from top-right corner on iPad and make sure the Bell icon is off, and volume is up).</span>
+        <span id="ipadHelpText">Open in Safari &amp; turn off Silent Mode 🔔 (swipe down from top-right corner on iPad and make sure the Bell icon is off, and volume is up). Also check Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; English.</span>
       </div>
       <button type="button" onclick="document.getElementById('ipadHelpBanner').classList.add('hidden')" class="self-end sm:self-center px-3 py-1 rounded-xl bg-amber-200 hover:bg-amber-300 font-bold text-xs cursor-pointer">
         Got it
@@ -339,6 +339,7 @@
        1. ROCK-SOLID iPAD / iOS SAFARI AUDIO ENGINE
        - Unlocks Web Audio API (AudioContext) & SpeechSynthesis on first tap
        - Explicitly assigns an English SpeechSynthesisVoice (en-US / en)
+       - Avoids calling speechSynthesis.cancel() right before speak() on iOS Safari
        - Keeps global reference window._currentUtterance to prevent iOS GC cutoff
        - Falls back to dictionaryapi.dev MP3 audio + chime if speechSynthesis fails
        ========================================================================= */
@@ -378,13 +379,10 @@
         // Ignore AudioContext restriction if any
       }
 
-      // 2. Prime iOS Safari speechSynthesis on first user tap
+      // 2. Load voices list on first user tap without cancelling active speech
       if (!window._speechUnlocked && 'speechSynthesis' in window) {
         try {
           window.speechSynthesis.getVoices();
-          const silentUtter = new SpeechSynthesisUtterance('');
-          silentUtter.volume = 0;
-          window.speechSynthesis.speak(silentUtter);
           window._speechUnlocked = true;
         } catch (e) {
           // Ignore
@@ -447,7 +445,7 @@
     }
 
     /**
-     * Stop any active speech or HTML5 Audio
+     * Stop any active speech or HTML5 Audio (called by explicit Stop button)
      */
     function stopAllAudio() {
       if (window._fallbackTimer) {
@@ -481,7 +479,6 @@
      */
     async function playDictionaryFallback(rawText, rate, btnEl) {
       const cleanWord = rawText.trim().toLowerCase().replace(/[^a-z\s-]/g, '');
-      // Dictionary API works best on single words (e.g., "exaggerate", "lumberjack")
       const lookupWord = cleanWord.split(/\s+/)[0];
       if (!lookupWord) {
         playChime('hello');
@@ -526,7 +523,7 @@
             if (btnEl) btnEl.classList.remove('is-speaking');
             window._activeBtn = null;
             window._activeAudioEl = null;
-            updateAudioStatus('Ready', 'ready');
+            updateAudioStatus('Ready · Tap any button to listen', 'ready');
           };
           audio.onerror = () => {
             if (btnEl) btnEl.classList.remove('is-speaking');
@@ -552,7 +549,23 @@
     function speakText(text, rate = 0.88, btnEl = null) {
       if (!text) return;
       unlockAudioOnGesture();
-      stopAllAudio();
+
+      // Clear previous timers and HTML5 audio without calling speechSynthesis.cancel() right before speak()
+      if (window._fallbackTimer) {
+        clearTimeout(window._fallbackTimer);
+        window._fallbackTimer = null;
+      }
+      if (window._activeAudioEl) {
+        try {
+          window._activeAudioEl.pause();
+          window._activeAudioEl.currentTime = 0;
+        } catch (e) {}
+        window._activeAudioEl = null;
+      }
+      if (window._activeBtn) {
+        window._activeBtn.classList.remove('is-speaking');
+        window._activeBtn = null;
+      }
 
       const isSingleOrShortWord = text.trim().split(/\s+/).length <= 2;
 
@@ -562,13 +575,16 @@
         } else {
           playChime('hello');
           document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
-          updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+          updateAudioStatus('Browser does not support sentence TTS · Open in Safari', 'warn');
         }
         return;
       }
 
       try {
-        window.speechSynthesis.cancel();
+        // Only cancel if currently speaking/pending so iOS Safari does not swallow the new utterance
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
         window.speechSynthesis.resume();
 
         const utterance = new SpeechSynthesisUtterance(text);
@@ -581,7 +597,7 @@
         utterance.rate = rate;
         utterance.pitch = 1.03;
 
-        // Global reference prevents iOS Safari garbage-collection cutoff!
+        // Global reference prevents iOS Safari garbage-collection cutoff
         window._currentUtterance = utterance;
 
         if (btnEl) {
@@ -590,7 +606,7 @@
         }
 
         let hasStarted = false;
-        updateAudioStatus('Speaking...', 'speaking');
+        updateAudioStatus('Preparing English voice...', 'speaking');
 
         utterance.onstart = () => {
           hasStarted = true;
@@ -609,7 +625,7 @@
           if (btnEl) btnEl.classList.remove('is-speaking');
           if (window._activeBtn === btnEl) window._activeBtn = null;
           window._currentUtterance = null;
-          updateAudioStatus('Ready', 'ready');
+          updateAudioStatus('Ready · Tap any button to listen', 'ready');
         };
 
         utterance.onerror = () => {
@@ -622,35 +638,34 @@
           if (isSingleOrShortWord) {
             playDictionaryFallback(text, rate, btnEl);
           } else {
+            playChime('hello');
             document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
-            updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+            updateAudioStatus('English voice unavailable · Check iPad Settings or Safari', 'warn');
           }
         };
 
-        // 600ms watchdog: if iPad WebView silently blocks speechSynthesis, trigger fallback!
+        // 1200ms watchdog: gives iPad Safari enough time to initialize speech engine
         window._fallbackTimer = setTimeout(() => {
           if (!hasStarted) {
-            try {
-              window.speechSynthesis.cancel();
-            } catch (e) {}
             if (isSingleOrShortWord) {
               playDictionaryFallback(text, rate, btnEl);
             } else {
               playChime('hello');
               if (btnEl) btnEl.classList.remove('is-speaking');
               document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
-              updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+              updateAudioStatus('No English voice detected · Check iPad Spoken Content settings', 'warn');
             }
           }
-        }, 600);
+        }, 1200);
 
         window.speechSynthesis.speak(utterance);
       } catch (e) {
         if (isSingleOrShortWord) {
           playDictionaryFallback(text, rate, btnEl);
         } else {
+          playChime('hello');
           document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
-          updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+          updateAudioStatus('Speech error · Please reload in Safari', 'warn');
         }
       }
     }
@@ -983,7 +998,7 @@
 
       container.innerHTML = STORY_CARDS.map((card) => {
         const fullText = card.sentences.join(' ');
-        const safeFull = fullText.replace(/'/g, "\\'");
+        const safeFull = fullText.replace(/'/g, "\'");
 
         return `
           <article class="rounded-3xl bg-white border-4 ${card.borderColor} shadow-card p-5 sm:p-7 space-y-4">
@@ -1020,7 +1035,7 @@
             <div class="${card.tint} rounded-2xl p-4 sm:p-5 border-2 border-slate-200/70 space-y-2.5 text-base sm:text-xl leading-relaxed text-slate-800">
               ${card.sentences
                 .map((s) => {
-                  const safeS = s.replace(/'/g, "\\'");
+                  const safeS = s.replace(/'/g, "\'");
                   return `
                     <p>
                       <button
@@ -1062,8 +1077,8 @@
 
       grid.innerHTML = list
         .map((item) => {
-          const safeWord = item.word.replace(/'/g, "\\'");
-          const safeEx = item.example.replace(/'/g, "\\'");
+          const safeWord = item.word.replace(/'/g, "\'");
+          const safeEx = item.example.replace(/'/g, "\'");
 
           return `
             <div class="rounded-2xl bg-cream border-2 border-slate-200 hover:border-sunny p-4 shadow-sm flex flex-col justify-between gap-3 transition">
@@ -1138,7 +1153,7 @@
 
       container.innerHTML = QUIZ_QUESTIONS.map((q) => {
         const state = answeredMap[q.id];
-        const cleanQ = q.question.replace(/^\d+\.\s*/, '').replace(/'/g, "\\'");
+        const cleanQ = q.question.replace(/^\d+\.\s*/, '').replace(/'/g, "\'");
 
         return `
           <div class="rounded-2xl bg-white border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
