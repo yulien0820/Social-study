@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Tall Tales &amp; Heroes: Grade 1 Review</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+            zh: ['"Noto Sans TC"', '"Fredoka"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            sunny: '#FFD166',
+            coral: '#FF6B6B',
+            mint: '#2EC4B6',
+            sky: '#3A86FF',
+            berry: '#8338EC',
+            forest: '#2A9D8F',
+          },
+          boxShadow: {
+            card: '0 8px 0 rgba(30, 41, 59, 0.09)',
+            btn: '0 4px 0 rgba(15, 23, 42, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFDF7;
+      background-image:
+        radial-gradient(#FDE68A 1.5px, transparent 1.5px),
+        radial-gradient(#BAE6FD 1.5px, #FFFDF7 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: #1E293B;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .play-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .play-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-anim {
+      animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes speakingPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+    }
+    .is-speaking {
+      animation: speakingPulse 1s infinite;
+      background-color: #FF6B6B !important;
+      color: #FFFFFF !important;
+      border-color: #E11D48 !important;
+    }
+
+    /* Chinese helper hidden by default for English-first immersion */
+    body.hide-zh .zh-helper {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 hide-zh">
+  <!-- Sticky Top Control Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-4 border-sunny shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Title & Icon -->
+      <div class="flex items-center gap-2.5">
+        <span class="text-3xl sm:text-4xl float-anim" aria-hidden="true">🪓</span>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold text-slate-800 leading-tight">
+            Tall Tales &amp; Heroes
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">
+            Grade 1 English &amp; Social Studies Review
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Test iPad Sound, Chinese Toggle, Stop, Stars -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="testSoundBtn"
+          type="button"
+          onclick="testIpadSound(this)"
+          class="play-btn px-3.5 py-2 rounded-2xl bg-mint hover:brightness-95 text-white font-bold text-xs sm:text-sm shadow-btn border-2 border-teal-600 cursor-pointer flex items-center gap-1.5"
+        >
+          <span>🔊</span> Test iPad Sound
+        </button>
+
+        <button
+          id="toggleZhBtn"
+          type="button"
+          onclick="toggleChinese()"
+          aria-pressed="false"
+          class="play-btn px-3 py-2 rounded-2xl bg-slate-100 hover:bg-amber-100 text-slate-800 font-bold text-xs sm:text-sm shadow-btn border-2 border-slate-300 cursor-pointer font-zh"
+        >
+          🇨🇳 中文輔助：Off
+        </button>
+
+        <button
+          type="button"
+          onclick="stopAllAudio()"
+          class="play-btn px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm border-2 border-slate-300 cursor-pointer"
+          title="Stop Audio"
+        >
+          ⏹️ Stop
+        </button>
+
+        <div class="px-3 py-2 rounded-2xl bg-sunny/90 border-2 border-amber-400 text-slate-900 font-bold text-xs sm:text-sm shadow-sm flex items-center gap-1">
+          <span>⭐</span>
+          <span><span id="headerStars">0</span>/6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Audio Status Bar & Navigation Tabs -->
+    <div class="bg-amber-50/95 border-t border-amber-200">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <!-- Main Section Tabs -->
+        <nav aria-label="Review Sections" class="flex items-center gap-2 overflow-x-auto text-xs sm:text-sm font-bold">
+          <button
+            type="button"
+            data-tab="stories"
+            onclick="switchTab('stories')"
+            class="tab-btn play-btn shrink-0 px-4 py-2 rounded-full bg-coral text-white shadow-sm cursor-pointer"
+          >
+            📖 Story Time (5)
+          </button>
+          <button
+            type="button"
+            data-tab="vocab"
+            onclick="switchTab('vocab')"
+            class="tab-btn play-btn shrink-0 px-4 py-2 rounded-full bg-white text-slate-800 border-2 border-amber-300 hover:bg-sunny cursor-pointer"
+          >
+            🔤 Word &amp; Phonics Lab (15)
+          </button>
+          <button
+            type="button"
+            data-tab="quiz"
+            onclick="switchTab('quiz')"
+            class="tab-btn play-btn shrink-0 px-4 py-2 rounded-full bg-white text-slate-800 border-2 border-teal-300 hover:bg-mint hover:text-white cursor-pointer"
+          >
+            🎮 Star Quiz Game (6)
+          </button>
+        </nav>
+
+        <!-- Live Audio Status Pill -->
+        <div id="audioStatusBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-amber-300 text-slate-700 flex items-center gap-1.5">
+          <span id="audioStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="audioStatusText">Ready · Tap "Test iPad Sound" first</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- iPad Audio Helpful Tip Banner (Shown if embedded webview or silent issue detected) -->
+  <div id="ipadHelpBanner" class="max-w-6xl mx-auto px-4 mt-4 hidden">
+    <div class="p-4 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs sm:text-sm font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <strong class="font-bold">📱 iPad Sound Tip:</strong>
+        <span id="ipadHelpText">Open in Safari &amp; turn off Silent Mode 🔔 (swipe down from top-right corner on iPad and make sure the Bell icon is off, and volume is up).</span>
+      </div>
+      <button type="button" onclick="document.getElementById('ipadHelpBanner').classList.add('hidden')" class="self-end sm:self-center px-3 py-1 rounded-xl bg-amber-200 hover:bg-amber-300 font-bold text-xs cursor-pointer">
+        Got it
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-8">
+    <!-- Compact Hero Welcome -->
+    <section class="rounded-3xl bg-gradient-to-r from-amber-100 via-yellow-50 to-sky-100 border-4 border-white shadow-card p-5 sm:p-7">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-5">
+        <div class="space-y-2 text-center md:text-left">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-white text-coral font-bold text-xs shadow-sm">
+            🌟 All-English Interactive Storybook &amp; Social Studies
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">
+            Let's Read, Listen &amp; Earn 6 Stars!
+          </h2>
+          <p class="text-sm sm:text-base text-slate-700 max-w-2xl">
+            Explore <strong>Tall Tales</strong> with Paul Bunyan and Babe the Blue Ox, and meet <strong>Dorothea Dix</strong> who fought for equality and kindness. Tap any button to hear clear English pronunciation!
+          </p>
+          <p class="zh-helper font-zh text-xs sm:text-sm text-amber-900 bg-white/80 rounded-xl px-3 py-2 border border-amber-200">
+            🇨🇳 <strong>iPad 使用小提醒：</strong>若在 App 內建瀏覽器開啟，建議點選右上角「用 Safari 開啟」，並確認 iPad 控制中心的「靜音鈴鐺 🔔」沒有開啟，聲音就能正常播放囉！
+          </p>
+        </div>
+
+        <!-- Custom Storybook SVG Emblem -->
+        <div class="shrink-0 bg-white/90 p-3.5 rounded-3xl border-2 border-amber-200 shadow-sm">
+          <svg width="144" height="84" viewBox="0 0 160 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Babe the Blue Ox and Star">
+            <path d="M24 14L27 21L35 22L29 27L31 35L24 31L17 35L19 27L13 22L21 21L24 14Z" fill="#FFD166"/>
+            <path d="M136 14L138.5 20L145 21L140 25L141.5 31L136 27.5L130.5 31L132 25L127 21L133.5 20L136 14Z" fill="#FF6B6B"/>
+            <ellipse cx="78" cy="58" rx="35" ry="20" fill="#3A86FF"/>
+            <circle cx="110" cy="46" r="14" fill="#3A86FF"/>
+            <path d="M101 34Q96 21 89 25" stroke="#FFD166" stroke-width="4" stroke-linecap="round"/>
+            <path d="M117 33Q122 20 128 24" stroke="#FFD166" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="113" cy="44" r="2.5" fill="#1E293B"/>
+            <path d="M110 51Q115 55 120 51" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="54" y="74" width="7" height="14" rx="3" fill="#1D4ED8"/>
+            <rect x="68" y="74" width="7" height="14" rx="3" fill="#1D4ED8"/>
+            <rect x="88" y="74" width="7" height="14" rx="3" fill="#1D4ED8"/>
+            <rect x="100" y="74" width="7" height="14" rx="3" fill="#1D4ED8"/>
+            <path d="M43 54Q31 50 33 62" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: STORY TIME (5 INTERACTIVE CARDS) -->
+    <section id="panel-stories" class="tab-panel space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-coral">Tab 1 · Textbook Stories</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Story Time (5 Cards)</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium">Tap "Read Aloud" or any sentence to listen</p>
+      </div>
+
+      <div id="storyCardsContainer" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 2: WORD & PHONICS LAB (15 KEY WORDS) -->
+    <section id="panel-vocab" class="tab-panel hidden rounded-3xl bg-white border-4 border-sunny shadow-card p-5 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sunny text-slate-900 font-bold text-xs mb-1.5">
+            Tab 2 · 15 Key Vocabulary Words
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Word &amp; Phonics Lab</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Tap <strong>🔊 Listen</strong> for normal speed or <strong>🐢 Slow</strong> to hear every sound clearly!
+          </p>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-filter="all" onclick="filterVocab('all')" class="vocab-filter-btn play-btn px-4 py-2 rounded-2xl bg-slate-800 text-white font-bold text-xs sm:text-sm cursor-pointer">
+            All (15)
+          </button>
+          <button type="button" data-filter="talltales" onclick="filterVocab('talltales')" class="vocab-filter-btn play-btn px-4 py-2 rounded-2xl bg-rose-100 text-rose-900 font-bold text-xs sm:text-sm cursor-pointer">
+            Tall Tales (5)
+          </button>
+          <button type="button" data-filter="nature" onclick="filterVocab('nature')" class="vocab-filter-btn play-btn px-4 py-2 rounded-2xl bg-sky-100 text-sky-900 font-bold text-xs sm:text-sm cursor-pointer">
+            Nature &amp; Action (6)
+          </button>
+          <button type="button" data-filter="heroes" onclick="filterVocab('heroes')" class="vocab-filter-btn play-btn px-4 py-2 rounded-2xl bg-purple-100 text-purple-900 font-bold text-xs sm:text-sm cursor-pointer">
+            Heroes &amp; Rights (4)
+          </button>
+        </div>
+      </div>
+
+      <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: STAR QUIZ GAME (6 INTERACTIVE QUESTIONS) -->
+    <section id="panel-quiz" class="tab-panel hidden rounded-3xl bg-gradient-to-br from-teal-50 via-white to-amber-50 border-4 border-mint shadow-card p-5 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-mint text-white font-bold text-xs mb-1.5">
+            Tab 3 · Comprehension &amp; Word Challenge
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Star Quiz Game</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Answer all 6 questions to collect every shiny star!
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-2xl bg-white border-2 border-amber-300 font-bold text-slate-800 shadow-sm text-sm sm:text-base">
+            ⭐ Stars: <span id="starScore" class="text-coral text-xl">0</span> / 6
+          </div>
+          <button
+            type="button"
+            onclick="resetQuiz()"
+            class="play-btn px-4 py-2 rounded-2xl bg-sunny text-slate-900 font-bold text-xs sm:text-sm shadow-btn border-2 border-amber-400 cursor-pointer"
+          >
+            🔄 Replay
+          </button>
+        </div>
+      </div>
+
+      <div id="quizContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Completion Celebration Screen -->
+      <div id="quizCompleteBanner" class="hidden p-6 rounded-3xl bg-sunny/40 border-4 border-sunny text-center space-y-3">
+        <p class="text-4xl sm:text-5xl" aria-hidden="true">🏆🎉🌟</p>
+        <h3 class="text-2xl sm:text-3xl font-bold text-slate-800">Amazing Job! You Collected All 6 Stars!</h3>
+        <p class="text-base sm:text-lg font-medium text-slate-700">
+          You are a Tall Tales &amp; Civil Rights Superstar!
+        </p>
+        <p class="zh-helper font-zh text-sm text-amber-900">
+          🇨🇳 太厲害了！你成功收集了全部 6 顆星星！
+        </p>
+        <div class="pt-2">
+          <button
+            type="button"
+            onclick="resetQuiz()"
+            class="play-btn px-6 py-3 rounded-2xl bg-coral text-white font-bold text-base shadow-btn cursor-pointer"
+          >
+            🔄 Play Again
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="max-w-6xl mx-auto px-4 mt-12 text-center text-xs text-slate-400 font-medium">
+    <p>Created by Cinthya Sun</p>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. ROCK-SOLID iPAD / iOS SAFARI AUDIO ENGINE
+       - Unlocks Web Audio API (AudioContext) & SpeechSynthesis on first tap
+       - Explicitly assigns an English SpeechSynthesisVoice (en-US / en)
+       - Keeps global reference window._currentUtterance to prevent iOS GC cutoff
+       - Falls back to dictionaryapi.dev MP3 audio + chime if speechSynthesis fails
+       ========================================================================= */
+    window._currentUtterance = null;
+    window._activeAudioEl = null;
+    window._audioCtx = null;
+    window._speechUnlocked = false;
+    window._activeBtn = null;
+    window._fallbackTimer = null;
+    const dictionaryMp3Cache = {};
+
+    function updateAudioStatus(text, state = 'ready') {
+      const textEl = document.getElementById('audioStatusText');
+      const dotEl = document.getElementById('audioStatusDot');
+      if (textEl) textEl.textContent = text;
+      if (dotEl) {
+        dotEl.className = 'w-2.5 h-2.5 rounded-full ' + (
+          state === 'speaking' ? 'bg-coral animate-ping' :
+          state === 'warn' ? 'bg-amber-500' : 'bg-emerald-500'
+        );
+      }
+    }
+
+    function unlockAudioOnGesture() {
+      // 1. Unlock Web Audio API AudioContext
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!window._audioCtx) {
+            window._audioCtx = new AudioCtx();
+          }
+          if (window._audioCtx.state === 'suspended') {
+            window._audioCtx.resume();
+          }
+        }
+      } catch (e) {
+        // Ignore AudioContext restriction if any
+      }
+
+      // 2. Prime iOS Safari speechSynthesis on first user tap
+      if (!window._speechUnlocked && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          const silentUtter = new SpeechSynthesisUtterance('');
+          silentUtter.volume = 0;
+          window.speechSynthesis.speak(silentUtter);
+          window._speechUnlocked = true;
+        } catch (e) {
+          // Ignore
+        }
+      }
+    }
+
+    // Attach global first-tap unlockers for iPad Safari
+    ['touchstart', 'click'].forEach((evt) => {
+      document.addEventListener(evt, unlockAudioOnGesture, { once: true, passive: true });
+    });
+
+    /**
+     * Play a pleasant Web Audio API chime (works reliably on iOS Safari once unlocked)
+     */
+    function playChime(type = 'hello') {
+      try {
+        unlockAudioOnGesture();
+        if (!window._audioCtx) return;
+        const ctx = window._audioCtx;
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const now = ctx.currentTime;
+        const notes = type === 'star' ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.32);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.35);
+        });
+      } catch (e) {
+        // Ignore if audio context unavailable
+      }
+    }
+
+    /**
+     * Select best available English voice on iPad / Mac / Windows / Android
+     */
+    function getBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      return (
+        voices.find((v) => v.lang === 'en-US' && (v.name.includes('Samantha') || v.name.includes('Ava') || v.name.includes('Nicky'))) ||
+        voices.find((v) => v.lang === 'en-US' && v.default) ||
+        voices.find((v) => v.lang === 'en-US') ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+        null
+      );
+    }
+
+    /**
+     * Stop any active speech or HTML5 Audio
+     */
+    function stopAllAudio() {
+      if (window._fallbackTimer) {
+        clearTimeout(window._fallbackTimer);
+        window._fallbackTimer = null;
+      }
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+
+      if (window._activeAudioEl) {
+        try {
+          window._activeAudioEl.pause();
+          window._activeAudioEl.currentTime = 0;
+        } catch (e) {}
+        window._activeAudioEl = null;
+      }
+
+      if (window._activeBtn) {
+        window._activeBtn.classList.remove('is-speaking');
+        window._activeBtn = null;
+      }
+      window._currentUtterance = null;
+      updateAudioStatus('Ready · Tap any button to listen', 'ready');
+    }
+
+    /**
+     * Fallback: Fetch & play human pronunciation MP3 from dictionaryapi.dev for single words
+     */
+    async function playDictionaryFallback(rawText, rate, btnEl) {
+      const cleanWord = rawText.trim().toLowerCase().replace(/[^a-z\s-]/g, '');
+      // Dictionary API works best on single words (e.g., "exaggerate", "lumberjack")
+      const lookupWord = cleanWord.split(/\s+/)[0];
+      if (!lookupWord) {
+        playChime('hello');
+        updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+        document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        updateAudioStatus(`Loading audio for "${lookupWord}"...`, 'speaking');
+        let mp3Url = dictionaryMp3Cache[lookupWord];
+
+        if (!mp3Url) {
+          const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(lookupWord)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              for (const entry of data) {
+                if (Array.isArray(entry.phonetics)) {
+                  const found = entry.phonetics.find((p) => p.audio && p.audio.trim().length > 0);
+                  if (found) {
+                    mp3Url = found.audio.startsWith('//') ? 'https:' + found.audio : found.audio;
+                    dictionaryMp3Cache[lookupWord] = mp3Url;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (mp3Url) {
+          const audio = new Audio(mp3Url);
+          audio.playbackRate = rate < 0.8 ? 0.78 : 1.0;
+          window._activeAudioEl = audio;
+          if (btnEl) {
+            btnEl.classList.add('is-speaking');
+            window._activeBtn = btnEl;
+          }
+          audio.onplay = () => updateAudioStatus(`Speaking "${lookupWord}"...`, 'speaking');
+          audio.onended = () => {
+            if (btnEl) btnEl.classList.remove('is-speaking');
+            window._activeBtn = null;
+            window._activeAudioEl = null;
+            updateAudioStatus('Ready', 'ready');
+          };
+          audio.onerror = () => {
+            if (btnEl) btnEl.classList.remove('is-speaking');
+            document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+            updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+          };
+          await audio.play();
+          return;
+        }
+      } catch (err) {
+        // Fall through to chime + banner tip
+      }
+
+      playChime('hello');
+      if (btnEl) btnEl.classList.remove('is-speaking');
+      document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+      updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+    }
+
+    /**
+     * Primary iPad-Safe Speech Engine
+     */
+    function speakText(text, rate = 0.88, btnEl = null) {
+      if (!text) return;
+      unlockAudioOnGesture();
+      stopAllAudio();
+
+      const isSingleOrShortWord = text.trim().split(/\s+/).length <= 2;
+
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        if (isSingleOrShortWord) {
+          playDictionaryFallback(text, rate, btnEl);
+        } else {
+          playChime('hello');
+          document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+          updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+        }
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        const enVoice = getBestEnglishVoice();
+        if (enVoice) {
+          utterance.voice = enVoice;
+        }
+        utterance.lang = 'en-US';
+        utterance.volume = 1.0;
+        utterance.rate = rate;
+        utterance.pitch = 1.03;
+
+        // Global reference prevents iOS Safari garbage-collection cutoff!
+        window._currentUtterance = utterance;
+
+        if (btnEl) {
+          btnEl.classList.add('is-speaking');
+          window._activeBtn = btnEl;
+        }
+
+        let hasStarted = false;
+        updateAudioStatus('Speaking...', 'speaking');
+
+        utterance.onstart = () => {
+          hasStarted = true;
+          if (window._fallbackTimer) {
+            clearTimeout(window._fallbackTimer);
+            window._fallbackTimer = null;
+          }
+          updateAudioStatus('🔊 Speaking...', 'speaking');
+        };
+
+        utterance.onend = () => {
+          if (window._fallbackTimer) {
+            clearTimeout(window._fallbackTimer);
+            window._fallbackTimer = null;
+          }
+          if (btnEl) btnEl.classList.remove('is-speaking');
+          if (window._activeBtn === btnEl) window._activeBtn = null;
+          window._currentUtterance = null;
+          updateAudioStatus('Ready', 'ready');
+        };
+
+        utterance.onerror = () => {
+          if (window._fallbackTimer) {
+            clearTimeout(window._fallbackTimer);
+            window._fallbackTimer = null;
+          }
+          if (btnEl) btnEl.classList.remove('is-speaking');
+          window._currentUtterance = null;
+          if (isSingleOrShortWord) {
+            playDictionaryFallback(text, rate, btnEl);
+          } else {
+            document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+            updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+          }
+        };
+
+        // 600ms watchdog: if iPad WebView silently blocks speechSynthesis, trigger fallback!
+        window._fallbackTimer = setTimeout(() => {
+          if (!hasStarted) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (e) {}
+            if (isSingleOrShortWord) {
+              playDictionaryFallback(text, rate, btnEl);
+            } else {
+              playChime('hello');
+              if (btnEl) btnEl.classList.remove('is-speaking');
+              document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+              updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+            }
+          }
+        }, 600);
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        if (isSingleOrShortWord) {
+          playDictionaryFallback(text, rate, btnEl);
+        } else {
+          document.getElementById('ipadHelpBanner')?.classList.remove('hidden');
+          updateAudioStatus('Tip: Open in Safari & turn off Silent Mode 🔔', 'warn');
+        }
+      }
+    }
+
+    /**
+     * Prominent "Test iPad Sound" Button Handler
+     */
+    function testIpadSound(btnEl) {
+      playChime('hello');
+      setTimeout(() => {
+        speakText('Hello! Sound is working!', 0.92, btnEl);
+      }, 280);
+    }
+
+    /* =========================================================================
+       2. CONTENT DATA (5 STORY CARDS, 15 VOCAB WORDS, 6 QUIZ QUESTIONS)
+       ========================================================================= */
+    const STORY_CARDS = [
+      {
+        id: 'card-1',
+        num: 1,
+        badgeColor: 'bg-coral',
+        borderColor: 'border-coral/30',
+        tint: 'bg-rose-50/70',
+        title: '1. What Is a Tall Tale?',
+        subtitle: 'Exaggerating details to make a story bigger and funnier',
+        sentences: [
+          'Have you ever exaggerated?',
+          'When you exaggerate, you make something more important, or bigger than it is.',
+          'The story on the next page is a tall tale.',
+          'Tall tales exaggerate details in a story.',
+        ],
+        tipEn: 'Reading Clue: As you read the tall tale, look for details that are exaggerated—way bigger than real life!',
+        zhTranslation: '你曾經誇大過嗎？當你誇大（exaggerate）時，你會把事情說得比原本更重要，或是比原本更大。下一頁的故事就是一個誇張故事（tall tale）。誇張故事會把故事裡的細節誇大。',
+        zhTip: '共讀小提醒：請寶貝找出故事裡「現實生活中不可能發生」的誇張畫面！',
+      },
+      {
+        id: 'card-2',
+        num: 2,
+        badgeColor: 'bg-forest',
+        borderColor: 'border-forest/30',
+        tint: 'bg-emerald-50/70',
+        title: '2. Paul Bunyan the Giant Lumberjack',
+        subtitle: 'More than 50 feet tall with superhuman strength',
+        sentences: [
+          'A long time ago, there lived a lumberjack named Paul Bunyan.',
+          'A lumberjack is someone who cuts down trees for a living.',
+          'Paul became famous for his size and strength.',
+          'Stories say that he was more than 50 feet tall.',
+          'Paul was so strong he could cut down a hundred trees with one swing!',
+        ],
+        tipEn: 'Exaggerated Details: Being over 50 feet tall & cutting down 100 trees with just ONE swing!',
+        zhTranslation: '很久很久以前，住著一位名叫保羅·班揚的伐木工（lumberjack）。伐木工是以砍樹為生的人。保羅因為他的身材和力氣（strength）而出名。故事裡說他超過 50 英尺高。保羅非常強壯，揮動（swing）一下就能砍倒一百棵樹！',
+        zhTip: '共讀小提醒：50 英尺大約有五層樓那麼高，揮一下砍倒 100 棵樹就是經典的誇張描寫。',
+      },
+      {
+        id: 'card-3',
+        num: 3,
+        badgeColor: 'bg-sky',
+        borderColor: 'border-sky/30',
+        tint: 'bg-sky-50/70',
+        title: '3. Babe the Blue Ox',
+        subtitle: 'A loyal friend as big as a mountain',
+        sentences: [
+          'Paul had a loyal friend named Babe.',
+          'Babe was a blue ox.',
+          'Some people say Babe was as big as a mountain.',
+          'Babe followed Paul wherever he traveled.',
+        ],
+        tipEn: 'Exaggerated Details: A bright blue ox that was "as big as a mountain"!',
+        zhTranslation: '保羅有一位忠誠的（loyal）朋友叫貝比。貝比是一頭藍色的公牛（ox）。有人說貝比像山（mountain）一樣大。不管保羅去哪裡旅行，貝比都會跟著他。',
+        zhTip: '共讀小提醒：「loyal（忠誠的）」是指好朋友一直陪伴、不離不棄。',
+      },
+      {
+        id: 'card-4',
+        num: 4,
+        badgeColor: 'bg-amber-500',
+        borderColor: 'border-amber-300',
+        tint: 'bg-amber-50/70',
+        title: '4. How the Great Lakes Were Made',
+        subtitle: 'Digging deep into the soil for a fountain of water',
+        sentences: [
+          'One hot summer day, Paul and Babe cleared an entire forest.',
+          'Paul wanted to reward Babe with a fountain of water.',
+          'He began to dig deep holes into the soil, looking for water.',
+          'Paul dug so deep that the holes became the Great Lakes!',
+        ],
+        tipEn: 'Exaggerated Details: Digging holes so deep for water that they turned into the Great Lakes!',
+        zhTranslation: '一個炎熱的夏日，保羅和貝比清除了整片（entire）森林。保羅想用一座水泉（fountain）來獎勵貝比。他開始在泥土（soil）裡挖深洞尋找水源。保羅挖得太深了，結果那些洞變成了五大湖（Great Lakes）！',
+        zhTip: '共讀小提醒：五大湖（Great Lakes）是北美洲真實存在的五個超大淡水湖，故事用奇幻的想像解釋它們的由來。',
+      },
+      {
+        id: 'card-5',
+        num: 5,
+        badgeColor: 'bg-berry',
+        borderColor: 'border-berry/30',
+        tint: 'bg-purple-50/70',
+        title: '5. Real-Life Heroes: Fighting for Equality',
+        subtitle: 'Working for civil rights, better care, and education for girls',
+        sentences: [
+          'She worked for the government under many Presidents.',
+          'She gave advice about civil rights and equality for all people.',
+          'Dorothea Dix also fought for equal rights.',
+          'She helped the mentally ill receive better care than they were during her time.',
+          'She was a nurse leader in the Civil War and helped make education more available to young girls.',
+        ],
+        tipEn: 'True History: Unlike tall tales, Dorothea Dix was a real hero who cared for patients and helped girls go to school!',
+        zhTranslation: '她在許多位總統任內為政府（government）工作，提供關於民權（civil rights）與所有人平等（equality）的建議。桃樂絲·迪克斯（Dorothea Dix）也為平等權利奮鬥，她幫助心理生病的人獲得更好的照顧，曾是內戰時期的護理領袖，並讓年輕女孩更容易獲得教育（education）。',
+        zhTip: '共讀小提醒：這頁是真實歷史故事，強調公平對待每個人、照顧生病的人，以及讓女孩也能上學受教育。',
+      },
+    ];
+
+    const VOCABULARY = [
+      {
+        word: 'exaggerate',
+        phonics: 'ex-ag-ger-ate · /ɪɡˈzædʒ.ə.reɪt/',
+        category: 'talltales',
+        defEn: 'To make something sound much bigger or more important than it really is.',
+        example: 'Tall tales exaggerate details in a story.',
+        zh: '誇大、誇張',
+      },
+      {
+        word: 'tall tale',
+        phonics: 'tall tale · /tɔːl teɪl/',
+        category: 'talltales',
+        defEn: 'A funny, unbelievable story with exaggerated details.',
+        example: 'The story of Paul Bunyan is a tall tale.',
+        zh: '誇張故事',
+      },
+      {
+        word: 'lumberjack',
+        phonics: 'lum-ber-jack · /ˈlʌm.bər.dʒæk/',
+        category: 'talltales',
+        defEn: 'Someone whose job is cutting down trees.',
+        example: 'Paul Bunyan was a famous lumberjack.',
+        zh: '伐木工',
+      },
+      {
+        word: 'strength',
+        phonics: 'strength · /streŋθ/',
+        category: 'talltales',
+        defEn: 'Being very strong and having great physical power.',
+        example: 'Paul became famous for his size and strength.',
+        zh: '力氣、力量',
+      },
+      {
+        word: 'swing',
+        phonics: 'swing · /swɪŋ/',
+        category: 'talltales',
+        defEn: 'A big, sweeping movement with an axe or your arms.',
+        example: 'He could cut down a hundred trees with one swing!',
+        zh: '揮動、擺動',
+      },
+      {
+        word: 'loyal',
+        phonics: 'loy-al · /ˈlɔɪ.əl/',
+        category: 'nature',
+        defEn: 'Always sticking by a friend and being faithful.',
+        example: 'Paul had a loyal friend named Babe.',
+        zh: '忠誠的、忠心的',
+      },
+      {
+        word: 'ox',
+        phonics: 'ox · /ɑːks/',
+        category: 'nature',
+        defEn: 'A large, strong farm animal in the cattle family.',
+        example: 'Babe was a giant blue ox.',
+        zh: '公牛',
+      },
+      {
+        word: 'mountain',
+        phonics: 'moun-tain · /ˈmaʊn.tən/',
+        category: 'nature',
+        defEn: 'A giant, rocky hill that rises high into the sky.',
+        example: 'Some people say Babe was as big as a mountain.',
+        zh: '山、高山',
+      },
+      {
+        word: 'entire',
+        phonics: 'en-tire · /ɪnˈtaɪər/',
+        category: 'nature',
+        defEn: 'Whole or complete; every single part of something.',
+        example: 'Paul and Babe cleared an entire forest.',
+        zh: '整個的、全部的',
+      },
+      {
+        word: 'fountain',
+        phonics: 'foun-tain · /ˈfaʊn.tən/',
+        category: 'nature',
+        defEn: 'A spring or stream of water shooting up or flowing out.',
+        example: 'Paul wanted to reward Babe with a fountain of water.',
+        zh: '噴泉、水泉',
+      },
+      {
+        word: 'soil',
+        phonics: 'soil · /sɔɪl/',
+        category: 'nature',
+        defEn: 'The dark dirt on the ground where trees and plants grow.',
+        example: 'He began to dig deep holes into the soil.',
+        zh: '泥土、土壤',
+      },
+      {
+        word: 'government',
+        phonics: 'gov-ern-ment · /ˈɡʌv.ərn.mənt/',
+        category: 'heroes',
+        defEn: 'The group of leaders who make rules and help run a country.',
+        example: 'She worked for the government under many Presidents.',
+        zh: '政府',
+      },
+      {
+        word: 'civil rights',
+        phonics: 'civ-il rights · /ˈsɪv.əl raɪts/',
+        category: 'heroes',
+        defEn: 'The basic freedoms and fair rules that belong to every person.',
+        example: 'She gave advice about civil rights and equality.',
+        zh: '民權、公民權利',
+      },
+      {
+        word: 'equality',
+        phonics: 'e-qual-i-ty · /ɪˈkwɑː.lə.t̬i/',
+        category: 'heroes',
+        defEn: 'When every person is treated fairly and has the same rights.',
+        example: 'Dorothea Dix fought for equality for all people.',
+        zh: '平等',
+      },
+      {
+        word: 'education',
+        phonics: 'ed-u-ca-tion · /ˌedʒ.əˈkeɪ.ʃən/',
+        category: 'heroes',
+        defEn: 'Learning in school and gaining knowledge.',
+        example: 'She helped make education more available to young girls.',
+        zh: '教育',
+      },
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        question: '1. What does it mean to "exaggerate" in a tall tale?',
+        zhHint: '中文提示：在誇張故事裡「exaggerate」是什麼意思？',
+        options: [
+          { text: 'To make something seem much bigger than it really is.', correct: true },
+          { text: 'To whisper quietly so nobody can hear you.', correct: false },
+        ],
+        feedbackCorrect: 'Awesome! Exaggerating makes details much bigger and funnier than real life!',
+        feedbackWrong: 'Not quite! Think about Paul Bunyan being 50 feet tall—exaggerating makes things bigger!',
+      },
+      {
+        id: 'q2',
+        question: '2. What does a "lumberjack" do for a living?',
+        zhHint: '中文提示：「lumberjack」是以什麼工作維生的人？',
+        options: [
+          { text: 'Cuts down trees.', correct: true },
+          { text: 'Flies airplanes across the ocean.', correct: false },
+        ],
+        feedbackCorrect: 'Great job! A lumberjack cuts down trees—and Paul could cut 100 in one swing!',
+        feedbackWrong: 'Try again! Remember Paul Bunyan’s big axe in the forest!',
+      },
+      {
+        id: 'q3',
+        question: '3. Which word means a friend who always stays by your side?',
+        zhHint: '中文提示：哪個單字形容好朋友一直忠心陪伴在身邊？',
+        options: [
+          { text: 'loyal', correct: true },
+          { text: 'entire', correct: false },
+        ],
+        feedbackCorrect: 'You got it! Babe the Blue Ox was Paul’s loyal friend wherever he traveled.',
+        feedbackWrong: 'Oops! Babe followed Paul everywhere because he was a "loyal" friend.',
+      },
+      {
+        id: 'q4',
+        question: '4. What did the deep holes Paul dug in the soil become?',
+        zhHint: '中文提示：保羅在泥土裡挖的深洞最後變成了什麼？',
+        options: [
+          { text: 'The Great Lakes', correct: true },
+          { text: 'A giant sandbox', correct: false },
+        ],
+        feedbackCorrect: 'Fantastic! Paul dug so deep looking for water that the holes became the Great Lakes!',
+        feedbackWrong: 'Give it another try! He was looking for water, and the deep holes became the Great Lakes!',
+      },
+      {
+        id: 'q5',
+        question: '5. What does "equality" mean for all people?',
+        zhHint: '中文提示：「equality」對所有人來說代表什麼意思？',
+        options: [
+          { text: 'Everyone is treated fairly and has the same rights.', correct: true },
+          { text: 'Only giants get to go to school.', correct: false },
+        ],
+        feedbackCorrect: 'Spot on! Equality means fairness and equal rights for every single person.',
+        feedbackWrong: 'Try again! Equality means treating all people fairly with the same rights.',
+      },
+      {
+        id: 'q6',
+        question: '6. How did Dorothea Dix help young girls?',
+        zhHint: '中文提示：桃樂絲·迪克斯（Dorothea Dix）如何幫助年輕女孩？',
+        options: [
+          { text: 'She helped make education more available to young girls.', correct: true },
+          { text: 'She taught them how to tame a blue ox.', correct: false },
+        ],
+        feedbackCorrect: 'Wonderful! Dorothea Dix was a nurse leader who also helped young girls get an education!',
+        feedbackWrong: 'Not that one! She worked hard to make education more available to young girls.',
+      },
+    ];
+
+    /* =========================================================================
+       3. UI RENDERING & INTERACTION CONTROLLERS
+       ========================================================================= */
+    let showChinese = false;
+    let currentFilter = 'all';
+    const answeredMap = {};
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isSelected = btn.dataset.tab === tabName;
+        if (isSelected) {
+          btn.className = 'tab-btn play-btn shrink-0 px-4 py-2 rounded-full bg-coral text-white shadow-sm cursor-pointer';
+        } else {
+          btn.className = 'tab-btn play-btn shrink-0 px-4 py-2 rounded-full bg-white text-slate-800 border-2 border-slate-200 hover:bg-amber-50 cursor-pointer';
+        }
+      });
+    }
+
+    function renderStoryCards() {
+      const container = document.getElementById('storyCardsContainer');
+      if (!container) return;
+
+      container.innerHTML = STORY_CARDS.map((card) => {
+        const fullText = card.sentences.join(' ');
+        const safeFull = fullText.replace(/'/g, "\\'");
+
+        return `
+          <article class="rounded-3xl bg-white border-4 ${card.borderColor} shadow-card p-5 sm:p-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${card.badgeColor} text-white font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm shrink-0">
+                  ${card.num}
+                </span>
+                <div>
+                  <h3 class="text-lg sm:text-2xl font-bold text-slate-800">${card.title}</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 font-medium">${card.subtitle}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="speakText('${safeFull}', 0.88, this)"
+                  class="play-btn px-4 py-2.5 rounded-2xl ${card.badgeColor} text-white font-bold text-xs sm:text-sm shadow-btn cursor-pointer"
+                >
+                  🔊 Read Aloud
+                </button>
+                <button
+                  type="button"
+                  onclick="speakText('${safeFull}', 0.65, this)"
+                  class="play-btn px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border-2 border-slate-300 cursor-pointer"
+                >
+                  🐢 Read Slowly
+                </button>
+              </div>
+            </div>
+
+            <!-- Sentence-by-Sentence Interactive Text -->
+            <div class="${card.tint} rounded-2xl p-4 sm:p-5 border-2 border-slate-200/70 space-y-2.5 text-base sm:text-xl leading-relaxed text-slate-800">
+              ${card.sentences
+                .map((s) => {
+                  const safeS = s.replace(/'/g, "\\'");
+                  return `
+                    <p>
+                      <button
+                        type="button"
+                        onclick="speakText('${safeS}', 0.88, this)"
+                        class="text-left hover:text-coral underline decoration-dotted decoration-slate-400 underline-offset-4 cursor-pointer"
+                      >
+                        ${s} <span class="text-sm opacity-75">🔊</span>
+                      </button>
+                    </p>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            <!-- English Key Takeaway -->
+            <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-950 text-xs sm:text-sm font-medium">
+              <span class="font-bold">💡 Focus Point:</span> ${card.tipEn}
+            </div>
+
+            <!-- Collapsible Chinese Helper -->
+            <div class="zh-helper font-zh rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 p-4 space-y-1.5 text-xs sm:text-sm text-slate-700">
+              <p><strong class="text-slate-900">🇨🇳 中文翻譯：</strong>${card.zhTranslation}</p>
+              <p class="text-amber-800 font-medium">👨‍👩‍👧 ${card.zhTip}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderVocabGrid() {
+      const grid = document.getElementById('vocabGrid');
+      if (!grid) return;
+
+      const list =
+        currentFilter === 'all'
+          ? VOCABULARY
+          : VOCABULARY.filter((item) => item.category === currentFilter);
+
+      grid.innerHTML = list
+        .map((item) => {
+          const safeWord = item.word.replace(/'/g, "\\'");
+          const safeEx = item.example.replace(/'/g, "\\'");
+
+          return `
+            <div class="rounded-2xl bg-cream border-2 border-slate-200 hover:border-sunny p-4 shadow-sm flex flex-col justify-between gap-3 transition">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-800">${item.word}</h3>
+                    <p class="text-xs font-mono text-slate-500 mt-0.5">${item.phonics}</p>
+                  </div>
+                  <span class="zh-helper font-zh px-2.5 py-1 rounded-xl bg-rose-100 text-coral font-bold text-xs sm:text-sm shrink-0">
+                    ${item.zh}
+                  </span>
+                </div>
+
+                <p class="text-sm text-slate-700 bg-white p-3 rounded-xl border border-slate-200/80 leading-snug">
+                  ${item.defEn}
+                </p>
+
+                <button
+                  type="button"
+                  onclick="speakText('${safeEx}', 0.88, this)"
+                  class="text-left text-xs sm:text-sm text-sky-800 hover:text-coral font-medium underline decoration-dotted cursor-pointer"
+                >
+                  “${item.example}” 🔊
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                <button
+                  type="button"
+                  onclick="speakText('${safeWord}', 0.88, this)"
+                  class="play-btn flex-1 py-2.5 px-3 rounded-xl bg-sunny hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm shadow-btn cursor-pointer"
+                >
+                  🔊 Listen
+                </button>
+                <button
+                  type="button"
+                  onclick="speakText('${safeWord}', 0.65, this)"
+                  class="play-btn py-2.5 px-3.5 rounded-xl bg-sky text-white font-bold text-xs sm:text-sm shadow-btn cursor-pointer"
+                >
+                  🐢 Slow
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function filterVocab(category) {
+      currentFilter = category;
+      document.querySelectorAll('.vocab-filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === category;
+        if (active) {
+          btn.className = 'vocab-filter-btn play-btn px-4 py-2 rounded-2xl bg-slate-800 text-white font-bold text-xs sm:text-sm cursor-pointer';
+        } else {
+          const map = {
+            all: 'bg-slate-100 text-slate-800',
+            talltales: 'bg-rose-100 text-rose-900',
+            nature: 'bg-sky-100 text-sky-900',
+            heroes: 'bg-purple-100 text-purple-900',
+          };
+          btn.className = `vocab-filter-btn play-btn px-4 py-2 rounded-2xl ${map[btn.dataset.filter]} font-bold text-xs sm:text-sm cursor-pointer`;
+        }
+      });
+      renderVocabGrid();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      if (!container) return;
+
+      container.innerHTML = QUIZ_QUESTIONS.map((q) => {
+        const state = answeredMap[q.id];
+        const cleanQ = q.question.replace(/^\d+\.\s*/, '').replace(/'/g, "\\'");
+
+        return `
+          <div class="rounded-2xl bg-white border-2 border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">${q.question}</h3>
+                  <p class="zh-helper font-zh text-xs text-slate-500 mt-1">${q.zhHint}</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="speakText('${cleanQ}', 0.88, this)"
+                  class="play-btn shrink-0 px-3 py-2 rounded-xl bg-amber-100 hover:bg-sunny text-slate-800 text-xs font-bold cursor-pointer"
+                >
+                  🔊 Listen
+                </button>
+              </div>
+
+              <div class="space-y-2.5">
+                ${q.options
+                  .map((opt, idx) => {
+                    let style = 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-800';
+                    if (state) {
+                      if (opt.correct) {
+                        style = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                      } else if (state.selectedIdx === idx && !opt.correct) {
+                        style = 'bg-rose-100 border-rose-400 text-rose-900';
+                      } else {
+                        style = 'bg-slate-50 border-slate-200 text-slate-400 opacity-75';
+                      }
+                    }
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectQuizOption('${q.id}', ${idx})"
+                        class="play-btn w-full text-left px-4 py-3.5 rounded-xl border-2 text-sm sm:text-base font-medium transition cursor-pointer ${style}"
+                      >
+                        ${opt.text}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="${state ? '' : 'hidden'} p-3.5 rounded-xl text-xs sm:text-sm font-bold ${
+              state && state.isCorrect
+                ? 'bg-emerald-50 text-emerald-900 border border-emerald-300'
+                : 'bg-amber-50 text-amber-900 border border-amber-300'
+            }">
+              ${state ? (state.isCorrect ? '⭐ ' + q.feedbackCorrect : '💡 ' + q.feedbackWrong) : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateScoreBoard();
+    }
+
+    function selectQuizOption(questionId, optionIdx) {
+      const q = QUIZ_QUESTIONS.find((item) => item.id === questionId);
+      if (!q) return;
+      const chosen = q.options[optionIdx];
+      if (!chosen) return;
+
+      const prev = answeredMap[questionId];
+      if (prev && prev.isCorrect) return;
+
+      answeredMap[questionId] = {
+        selectedIdx: optionIdx,
+        isCorrect: Boolean(chosen.correct),
+      };
+
+      renderQuiz();
+
+      if (chosen.correct) {
+        playChime('star');
+        setTimeout(() => speakText('Great job! You earned a star!', 0.92, null), 300);
+      } else {
+        speakText('Nice try! Look closely and try again.', 0.92, null);
+      }
+    }
+
+    function updateScoreBoard() {
+      const count = Object.values(answeredMap).filter((v) => v.isCorrect).length;
+      const headerStars = document.getElementById('headerStars');
+      const starScore = document.getElementById('starScore');
+      const banner = document.getElementById('quizCompleteBanner');
+
+      if (headerStars) headerStars.textContent = String(count);
+      if (starScore) starScore.textContent = String(count);
+      if (banner) {
+        banner.classList.toggle('hidden', count < QUIZ_QUESTIONS.length);
+      }
+    }
+
+    function resetQuiz() {
+      Object.keys(answeredMap).forEach((key) => delete answeredMap[key]);
+      renderQuiz();
+    }
+
+    function toggleChinese() {
+      showChinese = !showChinese;
+      document.body.classList.toggle('hide-zh', !showChinese);
+
+      const btn = document.getElementById('toggleZhBtn');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(showChinese));
+        btn.textContent = showChinese ? '🇨🇳 中文輔助：On' : '🇨🇳 中文輔助：Off';
+        btn.classList.toggle('bg-sunny', showChinese);
+        btn.classList.toggle('border-amber-400', showChinese);
+        btn.classList.toggle('bg-slate-100', !showChinese);
+        btn.classList.toggle('border-slate-300', !showChinese);
+      }
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStoryCards();
+      renderVocabGrid();
+      renderQuiz();
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+          window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
